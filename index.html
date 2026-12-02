@@ -5,6 +5,8 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Renovada o cancelada</title>
+<script>/* Densidad en móvil: se lee antes de pintar para que no salte la cuadrícula (4 por defecto) */
+try { const d = localStorage.getItem("renocance-densidad"); document.documentElement.dataset.dens = /^[234]$/.test(d || "") ? d : "4"; } catch(e){ document.documentElement.dataset.dens = "4"; }</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Courier+Prime:wght@400;700&display=swap">
@@ -201,6 +203,39 @@ h2::before{top:-11px} h2::after{bottom:-11px}
   #ficha dd{margin-bottom:8px}
 }
 @media (prefers-reduced-motion:reduce){ .caja{transition:none} .caja:hover{transform:none} }
+
+/* ===== DENSIDAD EN MÓVIL (02/12/2026): 2, 3 o 4 series por fila, 4 por defecto.
+   Solo por debajo de 640 px: el escritorio y la tablet no cambian. Copia anterior: herramientas/copias/renocance-antes-densidad.html */
+.dens{display:none}
+@media (max-width:640px){
+  .wrap,.search{grid-template-columns:minmax(0,1fr)}
+  .wrap > *,.tools > *{min-width:0} /* nada fuerza un ancho mayor que la pantalla (antes, a 320 px, se salía 3 px) */
+  .dens{display:flex;align-items:center;gap:0;margin-left:auto}
+  .dens .lbl{color:var(--on-navy);font:700 12px var(--body);letter-spacing:.08em;text-transform:uppercase;margin:0 8px 6px 0}
+  .dens button{display:grid;place-items:center;width:44px;height:44px;padding:0;margin:0 6px 6px 0;cursor:pointer;color:#3a2a1c;
+    border-radius:3px;border:1px solid #8a7656;border-bottom-width:5px;background:linear-gradient(#f4ecd8,#d9ccad)}
+  .dens button[aria-pressed="true"]{transform:translateY(4px);border-bottom-width:1px;height:40px;margin-bottom:10px;background:linear-gradient(#e2d6ba,#d6c8a7);color:#7f1015}
+  .dens button:focus-visible{outline:2px solid var(--on-navy);outline-offset:3px}
+  .dens svg{width:22px;height:22px;display:block}
+
+  /* Medidas de la caja según la densidad (2 por fila = diseño de siempre) */
+  html[data-dens="3"] .list{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 8px}
+  html[data-dens="3"] .caja{padding:7px 7px 9px;gap:6px;border-radius:7px;font-size:13px}
+  html[data-dens="3"] .caja .nm{font-size:clamp(13px,4vw,16px)}
+  html[data-dens="3"] .caja .pill{font-size:clamp(9px,2.7vw,11px);border-width:2px;padding:1px 4px 0;letter-spacing:.03em}
+  html[data-dens="3"] .caja .pie{font-size:clamp(10px,2.9vw,11.5px);gap:4px 6px}
+  html[data-dens="3"] .caja .when{font-size:clamp(8.5px,2.5vw,10px);letter-spacing:.04em;padding:1px 4px 0;border-width:1.5px}
+
+  html[data-dens="4"] .list{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 6px}
+  html[data-dens="4"] .caja{padding:4px 4px 6px;gap:4px;border-radius:5px;font-size:11px;line-height:1.25}
+  html[data-dens="4"] .caja .poster{border-radius:3px}
+  html[data-dens="4"] .caja .nm{font-size:clamp(11px,3.3vw,13px);line-height:1.1}
+  html[data-dens="4"] .caja .pill{font-size:clamp(7.5px,2.3vw,9px);line-height:1.15;border-width:2px;border-radius:3px;padding:1px 3px 0;letter-spacing:.02em;transform:rotate(-1deg)}
+  html[data-dens="4"] .caja .pie{flex-direction:column;align-items:flex-start;gap:3px;font-size:clamp(9px,2.6vw,10.5px)}
+  html[data-dens="4"] .caja .pie > span:first-child{max-width:100%;overflow-wrap:anywhere}
+  html[data-dens="4"] .caja .when{font-size:clamp(7.5px,2.3vw,9px);letter-spacing:0;padding:1px 3px 0;border-width:1.5px;border-radius:3px;transform:rotate(1.5deg);white-space:normal}
+  html[data-dens="3"] .caja .pill,html[data-dens="4"] .caja .pill{overflow-wrap:anywhere}
+}
 </style>
 </head>
 <body>
@@ -225,6 +260,12 @@ h2::before{top:-11px} h2::after{bottom:-11px}
     </div>
     <label for="plat" hidden>Plataforma</label>
     <select id="plat" aria-label="Plataforma"><option value="">Todas las plataformas</option></select>
+    <div class="dens" id="dens" role="group" aria-label="Series por fila">
+      <span class="lbl" aria-hidden="true">Vista</span>
+      <button type="button" data-d="2" aria-pressed="false" aria-label="2 series por fila"><svg viewBox="0 0 22 22" fill="currentColor" aria-hidden="true"><rect x="2" y="2" width="8" height="8" rx="1"/><rect x="12" y="2" width="8" height="8" rx="1"/><rect x="2" y="12" width="8" height="8" rx="1"/><rect x="12" y="12" width="8" height="8" rx="1"/></svg></button>
+      <button type="button" data-d="3" aria-pressed="false" aria-label="3 series por fila"><svg viewBox="0 0 22 22" fill="currentColor" aria-hidden="true"><rect x="1.5" y="2" width="5.4" height="8" rx=".8"/><rect x="8.3" y="2" width="5.4" height="8" rx=".8"/><rect x="15.1" y="2" width="5.4" height="8" rx=".8"/><rect x="1.5" y="12" width="5.4" height="8" rx=".8"/><rect x="8.3" y="12" width="5.4" height="8" rx=".8"/><rect x="15.1" y="12" width="5.4" height="8" rx=".8"/></svg></button>
+      <button type="button" data-d="4" aria-pressed="false" aria-label="4 series por fila"><svg viewBox="0 0 22 22" fill="currentColor" aria-hidden="true"><rect x="1" y="2" width="4" height="8" rx=".6"/><rect x="6.3" y="2" width="4" height="8" rx=".6"/><rect x="11.6" y="2" width="4" height="8" rx=".6"/><rect x="16.9" y="2" width="4" height="8" rx=".6"/><rect x="1" y="12" width="4" height="8" rx=".6"/><rect x="6.3" y="12" width="4" height="8" rx=".6"/><rect x="11.6" y="12" width="4" height="8" rx=".6"/><rect x="16.9" y="12" width="4" height="8" rx=".6"/></svg></button>
+    </div>
     </div>
   </section>
 
@@ -529,6 +570,18 @@ $("#filters").addEventListener("click", e => {
   document.querySelectorAll("#filters button").forEach(x => x.setAttribute("aria-pressed", x === b ? "true" : "false"));
   render();
 });
+/* Selector de densidad (solo visible en móvil): cambia todas las cuadrículas y se recuerda en el navegador */
+function marcarDensidad(){
+  const d = document.documentElement.dataset.dens;
+  document.querySelectorAll("#dens button").forEach(x => x.setAttribute("aria-pressed", x.dataset.d === d ? "true" : "false"));
+}
+$("#dens").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  document.documentElement.dataset.dens = b.dataset.d;
+  try { localStorage.setItem("renocance-densidad", b.dataset.d); } catch(err){}
+  marcarDensidad();
+});
+marcarDensidad();
 
 rows = DATA;
 /* Marca cada anuncio de una serie con varios anuncios: "actual" (el más reciente) u "old" (historial). */
